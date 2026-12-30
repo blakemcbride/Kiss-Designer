@@ -16,10 +16,15 @@ fi
 NAME="$1"
 DIST="work/$NAME"
 
-# Ensure the app has been deployed to Tomcat
-if [ ! -d "tomcat/webapps/ROOT/WEB-INF" ]; then
-    echo "Error: tomcat/webapps/ROOT not found."
-    echo "Run './bld start-backend' first (then stop it) to deploy the application."
+if [ ! -f work/Kiss.war ] || [ ! -d tomcat/webapps ]; then
+    echo "Error: work/Kiss.war or tomcat not found.  Run './bld build' first."
+    exit 1
+fi
+
+# The port Tomcat was set to use (portBase + 1 in Tasks.java)
+PORT=$(sed -n 's/.*<Connector port="\([0-9]*\)" protocol="HTTP.*/\1/p' tomcat/conf/server.xml | head -1)
+if [ -z "$PORT" ]; then
+    echo "Error: cannot find the HTTP port in tomcat/conf/server.xml."
     exit 1
 fi
 
@@ -32,8 +37,11 @@ rm -f "work/$NAME.zip"
 # Create staging directory
 mkdir -p "$DIST"
 
-# Copy Tomcat (the app is already deployed in webapps/ROOT)
+# Copy Tomcat, with the production WAR as the application
 cp -a tomcat "$DIST/tomcat"
+rm -rf "$DIST/tomcat/webapps/ROOT"
+mkdir "$DIST/tomcat/webapps/ROOT"
+unzip -q work/Kiss.war -d "$DIST/tomcat/webapps/ROOT"
 
 # Remove unnecessary Tomcat webapps
 rm -rf "$DIST/tomcat/webapps/docs"
@@ -73,7 +81,7 @@ fi
 # Check if already running
 if [ -f "tomcat/bin/catalina.pid" ] && kill -0 $(cat tomcat/bin/catalina.pid) 2>/dev/null; then
     echo "Application is already running."
-    echo "Open http://localhost:8080 in your browser."
+    echo "Open http://localhost:@PORT@ in your browser."
     exit 0
 fi
 
@@ -84,15 +92,15 @@ tomcat/bin/catalina.sh start > /dev/null 2>&1
 # Wait for server to be ready
 printf "Waiting for server"
 for i in $(seq 1 60); do
-    if curl -s -o /dev/null http://localhost:8080 2>/dev/null; then
+    if curl -s -o /dev/null http://localhost:@PORT@ 2>/dev/null; then
         echo ""
-        echo "Application is running at http://localhost:8080"
+        echo "Application is running at http://localhost:@PORT@"
 
         # Open browser
         if command -v xdg-open &> /dev/null; then
-            xdg-open "http://localhost:8080" 2>/dev/null &
+            xdg-open "http://localhost:@PORT@" 2>/dev/null &
         elif command -v open &> /dev/null; then
-            open "http://localhost:8080" 2>/dev/null &
+            open "http://localhost:@PORT@" 2>/dev/null &
         fi
 
         echo "Run ./stop.sh to shut down."
@@ -136,11 +144,11 @@ call tomcat\bin\startup.bat
 echo Waiting for server...
 :wait_loop
 timeout /t 1 /nobreak >nul
-curl -s -o nul http://localhost:8080 2>nul
+curl -s -o nul http://localhost:@PORT@ 2>nul
 if %errorlevel% neq 0 goto wait_loop
 
-echo Application is running at http://localhost:8080
-start http://localhost:8080
+echo Application is running at http://localhost:@PORT@
+start http://localhost:@PORT@
 echo Run stop.bat to shut down.
 SCRIPT
 
@@ -153,6 +161,10 @@ call tomcat\bin\shutdown.bat
 echo Application stopped.
 SCRIPT
 
+for f in start.sh start.bat; do
+    sed "s/@PORT@/$PORT/g" "$DIST/$f" > "$DIST/$f.tmp"
+    mv "$DIST/$f.tmp" "$DIST/$f"
+done
 chmod +x "$DIST/start.sh" "$DIST/stop.sh"
 
 # Package into zip and remove staging directory

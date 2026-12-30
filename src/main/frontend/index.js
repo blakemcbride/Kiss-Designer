@@ -1,27 +1,29 @@
 
-/* global Utils, Server, DOMUtils */
+/* global Utils, Server, Router, SystemInfo */
 
 'use strict';
 
-DOMUtils.preventNavigation(
-    function () { return true; },
-    function () {
-        Utils.yesNo('Confirm', 'Are you sure you want to logout?', function () {
-            Server.logout();
-        });
-    }
-);
-
-Utils.afterComponentsLoaded(function () {
-    if (SystemInfo.backendUrl) {
+Utils.afterComponentsLoaded(async function () {
+    if (SystemInfo.developmentBackendUrl && !SystemInfo.controlCache) {
+        // explicit backend URL during development (controlCache is true in production)
+        Server.setURL(SystemInfo.developmentBackendUrl);
+    } else if (SystemInfo.backendUrl) {
         // explicit backend URL
         Server.setURL(SystemInfo.backendUrl);
+    } else if (SystemInfo.sameOriginBackend) {
+        //  This copy was stamped by the build system because it is served by
+        //  the back end itself (dev Tomcat ROOT or production WAR) - same origin
+        let url = Utils.getAppUrl();
+        Server.setURL(url);
     } else if (window.location.protocol === "file:") {
-        //  electron desktop frontend
-        Server.setURL('http://localhost:8080');
+        //  Electron desktop frontend.  The back end is one above the port
+        //  block base in Tasks.java (9000 -> back end 9001).
+        Server.setURL('http://localhost:9001');
     } else if (window.location.protocol === "http:" && window.location.port >= 8000) {
-        //  Development environment
-        Server.setURL('http://' + window.location.hostname + ':8080');
+        //  Development environment: this page came from the front-end static
+        //  server.  Under the Kiss port-block convention (see setPortBase in
+        //  Tasks.java) the back end runs one port above the front end.
+        Server.setURL('http://' + window.location.hostname + ':' + (Number(window.location.port) + 1));
     } else {
         //  Production environment with front-end & back-end as one unit
         let url = Utils.getAppUrl();
@@ -30,23 +32,30 @@ Utils.afterComponentsLoaded(function () {
 
     Utils.forceASCII = false;  // Force all text entry to ASCII (see Utils.forceASCII)
 
-    const screenPixels = screen.height * screen.width;
-    if (screenPixels < 600000)
-        Utils.loadPage("mobile/login");
-    /*
-    else if (screenPixels < 1000000)
-        Utils.loadPage("tablet/login");
-    */
-    else
-        Utils.loadPage('login');
+    //  If the back end was restarted since this browser's session was established,
+    //  drop the stale persisted session so the user is forced to re-login (rather than
+    //  resuming onto a dead session).  Must complete before routing/resume begins.
+    //  Guarded so a hiccup here can never block the app from starting.
+    try {
+        await Server.verifyServerInstance();
+    } catch (e) {
+        console.log('verifyServerInstance failed:', e);
+    }
+
+    //  Begin hash-based routing.  Routes are declared in routes.js; the current
+    //  hash is dispatched now (deep-linking and, when a session token persists in
+    //  AppState, session resume).  Unauthenticated routes redirect to /login.
+    Router.start();
 });
 
 
 (function () {
     Utils.useComponent('Popup');
     Utils.useComponent('CheckBox');
+    Utils.useComponent('ComboBox');
     Utils.useComponent('DateInput');
     Utils.useComponent('DropDown');
+    Utils.useComponent('DurationInput');
     Utils.useComponent('ListBox');
     Utils.useComponent('NumericInput');
     Utils.useComponent('PushButton');

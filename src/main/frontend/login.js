@@ -1,5 +1,5 @@
 
-/* global Server, Utils */
+/* global Server, Router */
 
 'use strict';
 
@@ -12,8 +12,8 @@
     const res = await Server.call('', 'Login', data);
     if (res._Success) {
         Server.setUUID(res.uuid);
-        Server.isLoggedIn = true;
-        Utils.loadPage('screens/PageDesigner/PageDesigner');
+        Server.setBootId(res._BootId);   //  record the server instance this session belongs to
+        Router.replace(Router.returnTarget());
     }
 
 })();

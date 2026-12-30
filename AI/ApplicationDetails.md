@@ -14,9 +14,16 @@ Kiss Designer is a browser-based visual HTML page designer built on the KISS fra
 - The only backend services used are the framework's built-in login/authentication
 
 ### Navigation Flow
-1. Login is automatic — `login.js` sends hardcoded credentials (`user`/`password`) and loads the Page Designer directly. The login page (`login.html`) is blank. The backend `Login.groovy` accepts any credentials.
+1. `routes.js` has two routes: `/login` (`login.html`/`login.js`) and `/` (the Page Designer). Login is automatic — `login.js` sends hardcoded credentials (`user`/`password`) and goes on to `/`. The login page (`login.html`) is blank. The backend `Login.groovy` accepts any credentials.
 2. Page Designer loads immediately as a **full-body replacement** (not into `app-screen-area`) because the three-panel layout needs the full viewport width.
-3. The Framework screen still exists but is bypassed. There is no Back button in the designer.
+3. The Framework screen still exists but no route leads to it. There is no Back button in the designer.
+4. `PageDesigner.js` calls `DOMUtils.preventNavigation`, because a reload or the browser's Back button would lose the design.
+
+### Kiss and Ports
+- Kiss is `libs/Kiss.jar`; `src/main/frontend/kiss/` and `AI/KnowledgeBase.md` are unpacked from it by `bld` and must not be edited here.
+- `portBase` in `Tasks.java` is 9000 (front end 9000, back end 9001). `start-electron.js` and the `file:` case in `index.js` name the back end's port too.
+- There is no database, so `Tasks.java` includes no database drivers.
+- `build-dist` packages Tomcat with `work/Kiss.war`, and takes the port from `tomcat/conf/server.xml`.
 
 ### File Structure
 ```
@@ -35,7 +42,7 @@ src/main/backend/
 ├── Login.groovy                # Framework login service
 ├── KissInit.groovy             # Framework initialization
 ├── application.ini             # App configuration
-├── DB.sqlite                   # SQLite database (login only)
+├── DB.sqlite                   # SQLite database (not used)
 └── CronTasks/                  # Framework cron (unchanged)
 ```
 
@@ -203,12 +210,12 @@ All designer-specific classes use `pd-` prefix:
 - Standard `for` loops preferred over `.forEach()`
 
 ## Development Notes
-- The designer loads via `Utils.loadPage('screens/PageDesigner/PageDesigner')` with no second argument, causing full-body replacement instead of loading into a container div
+- The designer's route (`/` in `routes.js`) has no `tag`, causing full-body replacement instead of loading into a container div
 - All event handlers use `e.stopPropagation()` to prevent bubbling through nested containers
 - The `expandNodeToHtml()` function generates canvas preview HTML for each node type
 - Delete key works for the selected item (when not focused on an input)
-- **All DOM access in PageDesigner.js goes through `DOMUtils.js`** — three new DOMUtils functions were added to support this: `getRect()`, `contains()`, and `downloadFile()`. For this application only, DOMUtils must be updated rather than using direct DOM access in other JavaScript files.
+- **All DOM access in PageDesigner.js goes through `DOMUtils.js`** — including `getRect()`, `contains()`, and `downloadFile()`. If a function is missing, add it to DOMUtils in Kiss and upgrade `libs/Kiss.jar`, rather than using direct DOM access.
 
 ---
-*Last Updated: 2026-02-15*
+*Last Updated: 2026-12-30*
 

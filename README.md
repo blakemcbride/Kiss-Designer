@@ -44,9 +44,13 @@ Each method is described below.
 bld develop
 ```
 
-This single command downloads required libraries, builds the application, and starts both the backend server (port 8080) and the frontend development server (port 8000) with hot-reload enabled.
+This single command downloads required libraries, builds the application, and starts both the backend server (port 9001) and the frontend development server (port 9000) with hot-reload enabled.
 
-Open your browser to `http://localhost:8000`.
+Open your browser to `http://localhost:9000`.
+
+The ports are set by `portBase` in `src/main/precompiled/Tasks.java`.
+
+The Kiss framework is in `libs/Kiss.jar`.  The build unpacks `src/main/frontend/kiss` and part of `src/main/frontend/lib` from it, so run a `bld` command once after a fresh checkout, and do not edit those files.  To upgrade Kiss, run `./upgrade-kiss <this directory>` in a clone of Kiss.
 
 ### Other Useful Commands
 
@@ -79,7 +83,7 @@ This produces a single, cross-platform zip file that works on Windows, macOS, an
 ./build-dist KissDesigner
 ```
 
-This creates `work/KissDesigner.zip` (approximately 30 MB).
+This creates `work/KissDesigner.zip` (approximately 47 MB).  It serves the application at `http://localhost:9001`.
 
 ### End User Requirements
 
@@ -136,4 +140,4 @@ const devMode = false;  // change to true
 | **End user needs Java** | Yes | Yes | Yes |
 | **End user needs Node.js** | No | No | No (bundled) |
 | **Cross-platform** | Yes | Single zip for all | Separate build per OS |
-| **Package size** | N/A | ~30 MB | ~150 MB+ |
+| **Package size** | N/A | ~47 MB | ~150 MB+ |

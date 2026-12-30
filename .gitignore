@@ -17,6 +17,8 @@ libs/slf4j-*.jar
 libs/sqlite-jdbc-*.jar
 libs/fontbox-*.jar
 libs/pdfbox-*.jar
+libs/metadata-extractor-*.jar
+libs/xmpcore-*.jar
 libs/junit-*.jar
 libs/apiguardian*.jar
 libs/jakarta.*.jar
@@ -150,3 +152,10 @@ src/main/frontend/lib/jquery*
 
 /build/
 manual/asciidoc/
+
+# Unpacked from libs/Kiss.jar by bld
+/src/main/.kiss-manifest
+/AI/KnowledgeBase.md
+/src/main/frontend/kiss/
+/src/main/frontend/lib/ag-grid-community.min.noStyle.js
+/src/main/frontend/lib/ckeditor.js

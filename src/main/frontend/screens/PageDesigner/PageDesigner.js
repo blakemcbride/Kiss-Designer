@@ -1526,6 +1526,18 @@
         render();
     });
 
+    //  A reload or the Back button would lose the design
+    DOMUtils.preventNavigation(
+        function () {
+            return true;
+        },
+        function () {
+            Utils.yesNo('Confirm', 'Are you sure you want to logout?', function () {
+                Server.logout();
+            });
+        }
+    );
+
     updateUndoRedoState();
     render();
 
