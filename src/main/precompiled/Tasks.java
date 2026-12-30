@@ -35,6 +35,14 @@ public class Tasks extends KissTasks {
     }
 
     /**
+     * The name of the zip file that "bld dist" makes.
+     */
+    @Override
+    protected String distName() {
+        return "KissDesigner";
+    }
+
+    /**
      * The libraries this application needs in addition to those of Kiss.
      */
     @Override

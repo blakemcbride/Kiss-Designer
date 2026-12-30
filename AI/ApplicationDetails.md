@@ -16,21 +16,18 @@ Kiss Designer is a browser-based visual HTML page designer built on the KISS fra
 ### Navigation Flow
 1. `routes.js` has two routes: `/login` (`login.html`/`login.js`) and `/` (the Page Designer). Login is automatic — `login.js` sends hardcoded credentials (`user`/`password`) and goes on to `/`. The login page (`login.html`) is blank. The backend `Login.groovy` accepts any credentials.
 2. Page Designer loads immediately as a **full-body replacement** (not into `app-screen-area`) because the three-panel layout needs the full viewport width.
-3. The Framework screen still exists but no route leads to it. There is no Back button in the designer.
+3. The designer is the only screen. There is no Back button in it.
 4. `PageDesigner.js` calls `DOMUtils.preventNavigation`, because a reload or the browser's Back button would lose the design.
 
 ### Kiss and Ports
 - Kiss is `libs/Kiss.jar`; `src/main/frontend/kiss/` and `AI/KnowledgeBase.md` are unpacked from it by `bld` and must not be edited here.
 - `portBase` in `Tasks.java` is 9000 (front end 9000, back end 9001). `start-electron.js` and the `file:` case in `index.js` name the back end's port too.
 - There is no database, so `Tasks.java` includes no database drivers.
-- `build-dist` packages Tomcat with `work/Kiss.war`, and takes the port from `tomcat/conf/server.xml`.
+- `./bld dist` makes the portable distribution; `distName()` in `Tasks.java` names it `KissDesigner`.
 
 ### File Structure
 ```
 src/main/frontend/screens/
-├── Framework/
-│   ├── Framework.html          # Main menu with Page Designer + Logout buttons
-│   └── Framework.js            # Navigation handlers
 └── PageDesigner/
     ├── PageDesigner.html       # Full designer UI with inline CSS
     └── PageDesigner.js         # All designer logic (~1200 lines)
@@ -42,11 +39,8 @@ src/main/backend/
 ├── Login.groovy                # Framework login service
 ├── KissInit.groovy             # Framework initialization
 ├── application.ini             # App configuration
-├── DB.sqlite                   # SQLite database (not used)
 └── CronTasks/                  # Framework cron (unchanged)
 ```
-
-Note: All demo services (Crud, FileUpload, MyGroovyService, MyJavaService, MyLispService, OllamaQuery, Users, xxx, MyScript) and their corresponding frontend screens (Controls, RestServices, CRUD, Users, FileUploadScreen, Ollama) have been removed. The intro popup was also removed from the Framework screen.
 
 ## Page Designer - Detailed Design
 

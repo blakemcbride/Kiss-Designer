@@ -63,6 +63,7 @@ The Kiss framework is in `libs/Kiss.jar`.  The build unpacks `src/main/frontend/
 | `./bld stop-frontend` | Stop the background frontend |
 | `./bld build` | Full build without starting servers |
 | `./bld war` | Create a deployable WAR file (`work/Kiss.war`) |
+| `./bld dist` | Create the portable zip distribution (`work/KissDesigner.zip`) |
 | `./bld clean` | Remove compiled files |
 | `./bld realclean` | Remove compiled files, downloaded JARs, and Tomcat |
 
@@ -79,8 +80,7 @@ This produces a single, cross-platform zip file that works on Windows, macOS, an
 ### Building the Distribution
 
 ```bash
-./bld build
-./build-dist KissDesigner
+./bld dist
 ```
 
 This creates `work/KissDesigner.zip` (approximately 47 MB).  It serves the application at `http://localhost:9001`.
